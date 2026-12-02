@@ -26,7 +26,7 @@ export function fixture({fine=true,reduced=false,gpu=true}={}){
     createElement:()=>{canvases++;return {dataset:{},setAttribute(){},getContext:()=>gpu?gl:null,remove(){removed++;},addEventListener(){}};}};
   vm.runInNewContext(source,{document,window:{addEventListener:(name,fn)=>{windowHandlers[name]=fn;}},innerWidth:1280,innerHeight:800,devicePixelRatio:2,
     performance:{now:()=>time},matchMedia:query=>query.includes('reduced')?motion:pointer,
-    getComputedStyle:()=>({getPropertyValue:()=>root.dataset.theme==='dark'?'#fa382b':'#20201f'}),
+    getComputedStyle:()=>({getPropertyValue:()=>({green:'#176837',purple:'#65208f'}[root.dataset.color] || '#8d2c25')}),
     MutationObserver:class{constructor(fn){observer=fn;}observe(){}},
     requestAnimationFrame:fn=>{pending.set(++id,fn);return id;},cancelAnimationFrame:key=>pending.delete(key)});
   return {document,root,handlers,windowHandlers,pending,colors,scalars,records,get clears(){return clears;},
@@ -51,6 +51,11 @@ assert.deepEqual(f.colors.at(-1),[141/255,44/255,37/255],'Light mode uses the pa
 f.root.dataset.theme='dark';f.observer();assert.equal(f.pending.size,0);
 f.move(80,60);f.move(96,100);f.step(112);
 assert.deepEqual(f.colors.at(-1),[141/255,44/255,37/255],'Dark mode uses the same solid midpoint color');
+for (const [name, rgb] of [['green',[23,104,55]],['purple',[101,32,143]]]) {
+  f.root.dataset.color=name;f.observer();
+  f.move(80,60);f.move(96,100);f.step(112);
+  assert.deepEqual(f.colors.at(-1),rgb.map(value=>value/255),`${name} palette reaches the fluid shader`);
+}
 for(let ms=128;ms<=2200;ms+=16)f.step(ms);
 assert.equal(f.pending.size,0,'A short stroke decays and stops rendering');
 f.move(3100,10);f.move(3116,60);f.document.hidden=true;f.handlers.visibilitychange();

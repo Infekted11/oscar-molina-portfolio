@@ -7,7 +7,7 @@ for(const dpr of [1,1.25,2])for(const kind of ['arrow','blob']){
   let cells=[],transform,frame,fills=0;const events={};
   const ctx={setTransform:(...args)=>{transform=args;},clearRect:()=>{cells=[];fills=0;},beginPath(){},rect:(...args)=>cells.push(args),fill:()=>{fills++;}};
   const canvas={dataset:{art:kind},width:300,height:150,getContext:()=>ctx,getBoundingClientRect:()=>bounds};
-  vm.runInNewContext(source,{
+  vm.runInNewContext(source,{getComputedStyle:()=>({getPropertyValue:()=> '#8d2c25'}),MutationObserver:class{observe(){}},
     document:{hidden:false,documentElement:{},querySelectorAll:()=>[canvas],querySelector:()=>({addEventListener:(name,fn)=>{events[name]=fn;}}),addEventListener(){}},
     devicePixelRatio:dpr,performance:{now:()=>1000},matchMedia:()=>({matches:false,addEventListener(){}}),
     IntersectionObserver:class{constructor(fn){this.fn=fn;}observe(target){this.fn([{target,isIntersecting:true}]);}},

@@ -35,7 +35,7 @@
     canvas.width = Math.round(innerWidth * scale);
     canvas.height = Math.round(innerHeight * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = '#8d2c25';
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fluid-color').trim() || '#8d2c25';
     ctx.fillRect(0, 0, innerWidth, innerHeight);
     columns = Math.ceil(innerWidth / pixelSize);
     cells = Array.from({ length: columns * Math.ceil(innerHeight / pixelSize) }, (_, i) => i);

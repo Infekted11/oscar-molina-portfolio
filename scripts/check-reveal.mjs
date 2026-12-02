@@ -14,7 +14,7 @@ function fixture({reduced=false,canvasAvailable=true}={}){
     documentElement:{classList:{remove(){}}},body:{inert:false,setAttribute(){},removeAttribute(){}}};
   const window={addEventListener:(name,fn)=>{events[name]=fn;},removeEventListener:name=>delete events[name]};
   const randomMath=Object.create(Math);randomMath.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  vm.runInNewContext(source,{Math:randomMath,document,window,innerWidth:100,innerHeight:80,devicePixelRatio:2,performance:{now:()=>time},
+  vm.runInNewContext(source,{getComputedStyle:()=>({getPropertyValue:()=> '#8d2c25'}),MutationObserver:class{observe(){}},Math:randomMath,document,window,innerWidth:100,innerHeight:80,devicePixelRatio:2,performance:{now:()=>time},
     matchMedia:()=>({matches:reduced,addEventListener(){},removeEventListener(){}}),
     requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:key=>frames.delete(key),
     setTimeout:(fn,delay)=>{timers.set(++id,{fn,delay});return id;},clearTimeout:key=>timers.delete(key)});

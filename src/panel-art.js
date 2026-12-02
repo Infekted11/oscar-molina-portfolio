@@ -15,7 +15,7 @@
     const w=Math.round(width*dpr),h=Math.round(height*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     // Match the actual backing-store scale even at fractional CSS sizes.
-    ctx.setTransform(w/width,0,0,h/height,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle='#8d2c25';
+    ctx.setTransform(w/width,0,0,h/height,0,0);ctx.clearRect(0,0,width,height);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--fluid-color').trim() || '#8d2c25';
     const phase=reduced.matches?0:now/1300;
     // Anchor cells to the viewport origin, exactly as cursor.js does.
     const startX=Math.floor(bounds.left/grid)*grid-bounds.left;
@@ -56,6 +56,7 @@
     wake();
   },{root:document.querySelector('.reel'),threshold:0});
   items.forEach(item=>observer.observe(item.canvas));
+  new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-color']});
   new ResizeObserver(wake).observe(document.documentElement);
   // Re-anchor immediately as the containing panel scrolls; animation cadence
   // must not leave cells between viewport grid lines during a scroll.

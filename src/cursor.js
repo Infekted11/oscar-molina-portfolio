@@ -116,7 +116,7 @@
     velocity=pair(w,h);pressure=pair(w,h);curl=target(w,h);divergence=target(w,h);dye=pair(dw,dh);
   }
   function palette() {
-    const hex=settings.inkColor.replace('#','');
+    const hex=(getComputedStyle(document.documentElement).getPropertyValue('--fluid-color').trim() || settings.inkColor).replace('#','');
     color=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);clear();
   }
   function configure() {
@@ -196,6 +196,6 @@
   document.addEventListener('visibilitychange',configure);
   window.addEventListener('resize',()=>{try{resize();}catch{failed=true;clear();canvas?.remove();}},{passive:true});
   pointer.addEventListener('change',configure);motion.addEventListener('change',configure);
-  new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-color']});
   configure();
 })();

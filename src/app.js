@@ -1,9 +1,16 @@
 const themeButton = document.querySelector('.theme-toggle');
+const themeColors = { red: '#fa382b', green: '#0eb04f', purple: '#aa21ff' };
+const favicon = document.querySelector('link[rel="icon"]');
+const defaultFavicon = favicon.getAttribute('href');
+const colorButtons = [...document.querySelectorAll('.theme-swatch')];
 const updateThemeButton = () => {
   const dark = document.documentElement.dataset.theme === 'dark';
+  const color = document.documentElement.dataset.color || 'red';
+  favicon.href = color === 'red' ? defaultFavicon : defaultFavicon.replace('favicon.svg', `favicon-${color}.svg`);
   themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   themeButton.setAttribute('aria-pressed', String(dark));
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#20201f' : '#fa382b';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#20201f' : themeColors[document.documentElement.dataset.color || 'red'];
+  colorButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === (document.documentElement.dataset.color || 'red'))));
 };
 themeButton.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -11,6 +18,11 @@ themeButton.addEventListener('click', () => {
   try { localStorage.setItem('portfolio-theme', theme); } catch {}
   updateThemeButton();
 });
+colorButtons.forEach(button => button.addEventListener('click', () => {
+  document.documentElement.dataset.color = button.dataset.color;
+  try { localStorage.setItem('portfolio-color', button.dataset.color); } catch {}
+  updateThemeButton();
+}));
 updateThemeButton();
 
 const menu = document.querySelector('.side-nav');
@@ -120,3 +132,11 @@ filters.forEach(button => button.addEventListener('click', () => {
   });
   document.querySelector('[data-filter-status]').textContent = `${count} ${count === 1 ? 'collection' : 'collections'} shown`;
 }));
+
+// Match the fluid renderer's viewport-anchored 10px cells on desktop.
+const positionPixelNavigation = () => {
+  document.documentElement.style.setProperty('--pixel-menu-top', `${Math.round((innerHeight / 2 - 140) / 10) * 10}px`);
+  document.documentElement.style.setProperty('--pixel-chevron-top', `${Math.round((innerHeight / 2 - 15) / 10) * 10}px`);
+};
+positionPixelNavigation();
+window.addEventListener('resize', positionPixelNavigation, { passive: true });
