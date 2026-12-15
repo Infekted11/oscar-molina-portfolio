@@ -15,14 +15,18 @@
   const targets = [];
   let densityBound = 0;
   const toggle = document.querySelector('.fluid-toggle');
-  let fluidOn = true;
-  try { fluidOn = localStorage.getItem('portfolio-fluid') !== 'off'; } catch {}
+  let inputOn = true;
+  try { inputOn = localStorage.getItem('portfolio-fluid') !== 'off'; } catch {}
   const available = () => pointer.matches && !motion.matches && !failed;
-  const enabled = () => fluidOn && available() && !document.hidden;
+  const canRender = () => available() && !document.hidden;
   toggle.addEventListener('click', () => {
-    fluidOn = !fluidOn;
-    try { localStorage.setItem('portfolio-fluid', fluidOn ? 'on' : 'off'); } catch {}
-    configure();
+    inputOn = !inputOn;
+    try { localStorage.setItem('portfolio-fluid', inputOn ? 'on' : 'off'); } catch {}
+    // Let existing fluid dissipate without injecting queued or stale movement.
+    last = null;
+    queue = [];
+    if (inputOn && !canvas) configure();
+    else updateToggle();
   });
   const vertex = `#version 300 es
     layout(location=0) in vec2 position;
@@ -128,11 +132,14 @@
     const hex=(getComputedStyle(document.documentElement).getPropertyValue('--fluid-color').trim() || settings.inkColor).replace('#','');
     color=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);clear();
   }
-  function configure() {
+  function updateToggle() {
     toggle.hidden = !available();
-    toggle.setAttribute('aria-pressed', String(fluidOn));
-    toggle.title = fluidOn ? 'Turn off fluid effect' : 'Turn on fluid effect';
-    if(!enabled()){clear();return;}
+    toggle.setAttribute('aria-pressed', String(inputOn));
+    toggle.title = inputOn ? 'Turn off fluid effect' : 'Turn on fluid effect';
+  }
+  function configure() {
+    updateToggle();
+    if(!canRender() || !inputOn){clear();return;}
     if(!canvas){
       canvas=document.createElement('canvas');canvas.className='cursor-flow';canvas.setAttribute('aria-hidden','true');
       gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
@@ -167,7 +174,7 @@
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
   function tick(now) {
-    frame=0;if(!enabled()){clear();return;}
+    frame=0;if(!canRender()){clear();return;}
     if(now>activeUntil && queue.length===0 && densityBound<.12){clear();return;}
     const dt=Math.min((now-clock)/1000,.025);clock=now;
     // The radius control uses percentage-style units, as in the reference.
@@ -191,7 +198,7 @@
     frame=requestAnimationFrame(tick);
   }
   document.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse'||!enabled()||!gl)return;
+    if(!inputOn||event.pointerType!=='mouse'||!canRender()||!gl)return;
     const now=performance.now(),x=event.clientX/innerWidth,y=1-event.clientY/innerHeight;
     if(!last||now-last.time>180){last={x,y,time:now};return;}
     const dx=x-last.x,dy=y-last.y;
