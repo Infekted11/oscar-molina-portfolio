@@ -104,6 +104,43 @@
         }
       ],
       "tools": "Electron · JavaScript · Vite · CodeMirror 6 · Three.js"
+    },
+    {
+      "slug": "lumon-note",
+      "title": "Lumon Note",
+      "category": "Hardware & documentation",
+      "type": "hardware",
+      "url": "https://lumon-note.oscarm.dev/",
+      "previewUrl": "https://lumon-note.oscarm.dev/",
+      "description": "A magnetic voice recorder designed to sit on the back of a phone. Explore the enclosure, battery and custom circuit board in 3D, or browse the hardware documentation for revision 0.6b.",
+      "preview": "lumon-preview.jpg",
+      "previewWidth": 1440,
+      "previewHeight": 900,
+      "links": [
+        {
+          "label": "Documentation",
+          "url": "https://lumon-note.oscarm.dev/#docs"
+        },
+        {
+          "label": "Design files",
+          "url": "https://lumon-note.oscarm.dev/#files"
+        }
+      ],
+      "details": [
+        {
+          "title": "One-button recording",
+          "description": "The design pairs a digital microphone with an ESP32-P4 and stores audio locally on a removable microSD card."
+        },
+        {
+          "title": "Inside the enclosure",
+          "description": "Rotate the Onshape assembly, separate the layers in the exploded view or isolate the four-layer PCB for a closer look."
+        },
+        {
+          "title": "Prototype documentation",
+          "description": "The hardware reference covers pin assignments, component sourcing and firmware setup, with a checklist of open questions before fabrication."
+        }
+      ],
+      "tools": "Onshape · KiCad · Three.js"
     }
   ],
   "linkedin": "https://www.linkedin.com/in/oscar-molina-4a17a7447/"
