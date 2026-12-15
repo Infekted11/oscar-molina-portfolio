@@ -140,3 +140,31 @@ const positionPixelNavigation = () => {
 };
 positionPixelNavigation();
 window.addEventListener('resize', positionPixelNavigation, { passive: true });
+
+document.querySelectorAll('[data-open-preview]').forEach(link => {
+  const frame = link.closest('.site-preview-panel').querySelector('.site-preview-frame');
+  const container = frame.closest('.reel');
+  link.addEventListener('click', async event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (container.classList.contains('opening-preview')) return;
+    const { top, left, width, height } = frame.getBoundingClientRect();
+    container.classList.add('opening-preview');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const transition = frame.animate([
+        { top: top + 'px', left: left + 'px', width: width + 'px', height: height + 'px', borderRadius: '22px' },
+        { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
+      ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+      await transition.finished;
+    }
+    history.replaceState({ ...history.state, returnToPreview: true }, '');
+    window.location.assign(link.href);
+  });
+  window.addEventListener('pageshow', () => {
+    if (!history.state?.returnToPreview) return;
+    const { returnToPreview, ...state } = history.state;
+    history.replaceState(state, '');
+    requestAnimationFrame(() => frame.closest('.site-preview-panel').scrollIntoView({ behavior: 'instant' }));
+  });
+  window.addEventListener('pagehide', () => container.classList.remove('opening-preview'));
+});

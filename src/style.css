@@ -282,6 +282,8 @@ main:focus{outline:none}
 .site-preview-heading h2{font-size:clamp(38px,5vw,72px)}
 .site-preview-heading .text-link{white-space:nowrap}
 .site-preview-frame{display:block;width:100%;flex:1;min-height:0;border:1px solid var(--ink);border-radius:22px;background:var(--red)}
+.reel.opening-preview{z-index:100;overflow:hidden}
+.opening-preview .site-preview-frame{position:fixed;inset:0;height:100%;border:0;border-radius:0;z-index:1;pointer-events:none}
 .site-preview-note{font-size:13px;line-height:1.5;flex-shrink:0}
 @media(max-width:700px){.site-preview-panel{min-height:520px;padding:85px 44px 30px;gap:14px}.site-preview-heading{flex-direction:column;gap:8px}.site-preview-heading h2{font-size:38px}.site-preview-note{font-size:12px}}
 
