@@ -12,7 +12,7 @@ watch(new URL('../src', import.meta.url), { recursive: true }, () => {
   timer = setTimeout(() => { buildQueue = buildQueue.then(() => build('.preview')).catch(console.error); }, 100);
 });
 const root = resolve('.preview');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.otf': 'font/otf', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json' };
 http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

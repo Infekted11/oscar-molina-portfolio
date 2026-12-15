@@ -1,6 +1,7 @@
 @font-face{font-family:'Pixelify Sans';src:url('./assets/pixelify-sans.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:Coluna;src:url('./assets/coluna-rounded.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
-:root{--accent:#fa382b;--fluid-color:#8d2c25;--red:var(--accent);--ink:#20201f;--yellow:#ffbb40;--blue:#287cff;--line:rgba(32,32,31,.28);--gutter:clamp(100px,10.5vw,180px);--right:clamp(68px,7.5vw,125px);--display:Coluna,Impact,'Arial Narrow',sans-serif;color:var(--ink);background:var(--red);font-family:Arial,Helvetica,sans-serif;font-synthesis:none}
+@font-face{font-family:Arimo;src:url('./assets/Arimo.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:Anton;size-adjust:77%;src:url('./assets/Anton.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+:root{--accent:#fa382b;--fluid-color:#8d2c25;--red:var(--accent);--ink:#20201f;--yellow:#ffbb40;--blue:#287cff;--line:rgba(32,32,31,.28);--gutter:clamp(100px,10.5vw,180px);--right:clamp(68px,7.5vw,125px);--display:Anton,sans-serif;color:var(--ink);background:var(--red);font-family:Arimo,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;font-size:16px;line-height:1.45;overflow-x:hidden}
@@ -298,7 +299,7 @@ main:focus{outline:none}
 .reel{position:relative;z-index:2}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cursor-flow{display:none}}
 
-.masthead-title,.panel-counter,.panel-dot span,.panel-baseline,.text-link,.footer-bottom,.project-domain,.site-preview-note,.work-preview-label{font-family:'Pixelify Sans',Arial,sans-serif;letter-spacing:.01em}
+.masthead-title,.panel-counter,.panel-dot span,.panel-baseline,.text-link,.footer-bottom,.project-domain,.site-preview-note,.work-preview-label{font-family:'Pixelify Sans',Arimo,sans-serif;letter-spacing:.01em}
 .panel-counter,.panel-dot span,.panel-baseline,.footer-bottom,.project-domain,.site-preview-note{font-size:14px}
 
 
