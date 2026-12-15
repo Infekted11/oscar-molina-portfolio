@@ -14,7 +14,16 @@
   let frame = 0, clock = 0, activeUntil = 0, last = null, queue = [], color = [0, 0, 0], failed = false;
   const targets = [];
   let densityBound = 0;
-  const enabled = () => pointer.matches && !motion.matches && !document.hidden && !failed;
+  const toggle = document.querySelector('.fluid-toggle');
+  let fluidOn = true;
+  try { fluidOn = localStorage.getItem('portfolio-fluid') !== 'off'; } catch {}
+  const available = () => pointer.matches && !motion.matches && !failed;
+  const enabled = () => fluidOn && available() && !document.hidden;
+  toggle.addEventListener('click', () => {
+    fluidOn = !fluidOn;
+    try { localStorage.setItem('portfolio-fluid', fluidOn ? 'on' : 'off'); } catch {}
+    configure();
+  });
   const vertex = `#version 300 es
     layout(location=0) in vec2 position;
     out vec2 uv;
@@ -120,6 +129,9 @@
     color=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);clear();
   }
   function configure() {
+    toggle.hidden = !available();
+    toggle.setAttribute('aria-pressed', String(fluidOn));
+    toggle.title = fluidOn ? 'Turn off fluid effect' : 'Turn on fluid effect';
     if(!enabled()){clear();return;}
     if(!canvas){
       canvas=document.createElement('canvas');canvas.className='cursor-flow';canvas.setAttribute('aria-hidden','true');
@@ -133,8 +145,8 @@
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
         resize();canvas.dataset.renderer='webgl2';document.body.append(canvas);
-        canvas.addEventListener('webglcontextlost',()=>{failed=true;clear();canvas.remove();});
-      }catch{failed=true;canvas.remove();canvas=null;return;}
+        canvas.addEventListener('webglcontextlost',()=>{failed=true;toggle.hidden=true;clear();canvas.remove();});
+      }catch{failed=true;toggle.hidden=true;canvas.remove();canvas=null;return;}
     }
     palette();
   }
@@ -194,7 +206,7 @@
   },{passive:true});
   document.documentElement.addEventListener('pointerleave',()=>{last=null;});
   document.addEventListener('visibilitychange',configure);
-  window.addEventListener('resize',()=>{try{resize();}catch{failed=true;clear();canvas?.remove();}},{passive:true});
+  window.addEventListener('resize',()=>{try{resize();}catch{failed=true;toggle.hidden=true;clear();canvas?.remove();}},{passive:true});
   pointer.addEventListener('change',configure);motion.addEventListener('change',configure);
   new MutationObserver(palette).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-color']});
   configure();

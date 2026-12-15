@@ -2,7 +2,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const source=readFileSync(new URL('../src/cursor.js',import.meta.url),'utf8');
-export function fixture({fine=true,reduced=false,gpu=true}={}){
+export function fixture({fine=true,reduced=false,gpu=true,storage=new Map()}={}){
   const handlers={},windowHandlers={},pending=new Map(),colors=[],scalars=[],records=[];
   let currentProgram,uniforms={};
   let time=0,id=0,canvases=0,removed=0,draws=0,clears=0,observer;
@@ -21,15 +21,16 @@ export function fixture({fine=true,reduced=false,gpu=true}={}){
     uniform3f:(name,r,g,b)=>{if(name==='ink')colors.push([r,g,b]);},drawArrays:()=>{draws++;records.push({shader:currentProgram.shaders[1].source,uniforms:{...uniforms}});}
   },{get:(obj,key)=>key in obj?obj[key]:String(key).startsWith('create')?()=>({}):/^[A-Z_0-9]+$/.test(key)?0:noop});
   const root={dataset:{},addEventListener:(name,fn)=>{handlers[name]=fn;}};
-  const document={hidden:false,documentElement:root,body:{append(){}},
+  const toggle={setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this[name]=fn;}};
+  const document={querySelector:()=>toggle,hidden:false,documentElement:root,body:{append(){}},
     addEventListener:(name,fn)=>{handlers[name]=fn;},
     createElement:()=>{canvases++;return {dataset:{},setAttribute(){},getContext:()=>gpu?gl:null,remove(){removed++;},addEventListener(){}};}};
-  vm.runInNewContext(source,{document,window:{addEventListener:(name,fn)=>{windowHandlers[name]=fn;}},innerWidth:1280,innerHeight:800,devicePixelRatio:2,
+  vm.runInNewContext(source,{document,localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},window:{addEventListener:(name,fn)=>{windowHandlers[name]=fn;}},innerWidth:1280,innerHeight:800,devicePixelRatio:2,
     performance:{now:()=>time},matchMedia:query=>query.includes('reduced')?motion:pointer,
     getComputedStyle:()=>({getPropertyValue:()=>({green:'#176837',purple:'#65208f'}[root.dataset.color] || '#8d2c25')}),
     MutationObserver:class{constructor(fn){observer=fn;}observe(){}},
     requestAnimationFrame:fn=>{pending.set(++id,fn);return id;},cancelAnimationFrame:key=>pending.delete(key)});
-  return {document,root,handlers,windowHandlers,pending,colors,scalars,records,get clears(){return clears;},
+  return {toggle,document,root,handlers,windowHandlers,pending,colors,scalars,records,get clears(){return clears;},
 observer:()=>observer(),get canvases(){return canvases;},get removed(){return removed;},get draws(){return draws;},
     move(ms,x,pointerType='mouse'){time=ms;handlers.pointermove({pointerType,clientX:x,clientY:100});},
     step(ms){time=ms;const callbacks=[...pending.values()];pending.clear();callbacks.forEach(fn=>fn(ms));}};
