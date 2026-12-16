@@ -9,7 +9,7 @@ const updateThemeButton = () => {
   favicon.href = color === 'red' ? defaultFavicon : defaultFavicon.replace('favicon.svg', `favicon-${color}.svg`);
   themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   themeButton.setAttribute('aria-pressed', String(dark));
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#20201f' : themeColors[document.documentElement.dataset.color || 'red'];
+  document.querySelector('meta[name="theme-color"]').content = document.documentElement.classList.contains('preview-return') ? '#000000' : dark ? '#20201f' : themeColors[document.documentElement.dataset.color || 'red'];
   colorButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === (document.documentElement.dataset.color || 'red'))));
 };
 themeButton.addEventListener('click', () => {
@@ -167,26 +167,30 @@ document.querySelectorAll('[data-open-preview]').forEach(link => {
     history.replaceState(history.state, '', '#preview');
     panel.scrollIntoView({ behavior: 'instant' });
     document.querySelector('.load-overlay')?.remove();
-    document.documentElement.classList.remove('js-loading', 'preview-return');
-    if (!reducedMotion.matches) {
-      // A link inside the embedded site can change only the parent's hash.
-      if (document.readyState === 'complete') {
-        animatePreview(true);
-        return;
-      }
-      // Keep the live frame fullscreen until its content and the slide layout are ready.
-      container.classList.add('opening-preview');
-      const shrink = async () => {
-        clearTimeout(timeout);
-        frame.removeEventListener('load', shrink);
+    const root = document.documentElement;
+    root.classList.remove('js-loading');
+    if (!root.classList.contains('preview-return')) {
+      // A hash change inside an already visible preview needs no loading cover.
+      if (!reducedMotion.matches) animatePreview(true);
+      return;
+    }
+
+    if (!reducedMotion.matches) container.classList.add('opening-preview');
+    const revealPreview = () => {
+      clearTimeout(timeout);
+      frame.removeEventListener('load', revealPreview);
+      // Let the browser paint the loaded iframe behind the black cover first.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
         container.classList.remove('opening-preview');
         panel.scrollIntoView({ behavior: 'instant' });
-        await animatePreview(true);
-      };
-      const timeout = setTimeout(shrink, 5000);
-      frame.addEventListener('load', shrink, { once: true });
-      frame.loading = 'eager';
-    }
+        if (!reducedMotion.matches) animatePreview(true);
+        root.classList.remove('preview-return');
+        updateThemeButton();
+      }));
+    };
+    const timeout = setTimeout(revealPreview, 5000);
+    frame.addEventListener('load', revealPreview, { once: true });
+    frame.loading = 'eager';
   };
   if (link.hasAttribute('data-return-preview')) {
     window.addEventListener('hashchange', returnToPreview);
