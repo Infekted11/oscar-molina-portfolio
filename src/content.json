@@ -145,10 +145,16 @@
     {
       "slug": "serverhost",
       "title": "ServerHost",
-      "category": "Desktop application",
+      "category": "Desktop app & website",
       "type": "desktop",
-      "url": "https://github.com/Infekted11/ServerHost",
-      "linkLabel": "View on GitHub",
+      "url": "https://serverhost.oscarm.dev/",
+      "previewUrl": "https://serverhost.oscarm.dev/",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Infekted11/ServerHost"
+        }
+      ],
       "description": "I built ServerHost to run my local Minecraft test server from one window. I can watch resource usage, send console commands and edit plugin settings without leaving the app.",
       "preview": "serverhost-preview.jpg",
       "previewWidth": 1440,
