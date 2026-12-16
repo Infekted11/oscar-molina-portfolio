@@ -167,7 +167,7 @@ document.querySelectorAll('[data-open-preview]').forEach(link => {
     history.replaceState(history.state, '', '#preview');
     panel.scrollIntoView({ behavior: 'instant' });
     document.querySelector('.load-overlay')?.remove();
-    document.documentElement.classList.remove('js-loading');
+    document.documentElement.classList.remove('js-loading', 'preview-return');
     if (!reducedMotion.matches) {
       // A link inside the embedded site can change only the parent's hash.
       if (document.readyState === 'complete') {
