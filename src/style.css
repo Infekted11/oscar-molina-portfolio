@@ -270,13 +270,8 @@ main:focus{outline:none}
 
 .work-heading{grid-template-columns:1fr;justify-items:center;gap:5svh}
 .work-heading .panel-art{position:static;display:block;width:min(240px,28svh,48vw);height:auto;aspect-ratio:1}
-.work-list{flex-direction:row;align-items:center;gap:clamp(16px,3vw,50px)}
-.work-list .work-preview-card{min-width:0;max-width:440px}
-@media(max-width:700px){
-  .work-list{flex-direction:column;gap:2svh}
-  .work-list .work-preview-card{max-width:clamp(140px,calc(50svh - 152px),320px)}
-  .work-preview-card .work-preview-label{padding:5px 0;font-size:16px}
-}
+.work-list{align-items:center}
+.work-list .work-preview-card{max-width:clamp(200px,calc(160svh - 380px),960px)}
 .project-domain{font-size:14px!important;margin-top:18px;overflow-wrap:anywhere}
 
 .work-preview-card{display:block;width:100%;max-width:320px}

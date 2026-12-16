@@ -57,14 +57,12 @@ ${footer('./', true)}`;
     <section id="education" class="panel education-panel" data-panel="Education" aria-labelledby="education-title"><div class="education-content"><h2 id="education-title" class="section-title">EDUCATION.</h2><div class="education-copy"><p>I’m working toward my high school diploma, with an expected graduation in 2028. Alongside AP and honors classes, I’ve explored design and drawing for production and taken a lead role in robot design with FIRST Robotics Team 3950.</p><p>My work also includes the team’s social media and brand, event photography, and helping newer members get started in the workshop.</p></div></div></section>
     <section id="experience" class="panel skills-panel experience-panel" data-panel="Experience" aria-labelledby="experience-title"><div class="skills-heading"><h2 id="experience-title" class="section-title">EXPERIENCE.</h2></div><div class="skill-list">${c.experience.map((e, i) => `<details class="skill" ${i === 0 ? 'open' : ''}><summary><span>${escape(e.title)}</span><span class="detail-plus" aria-hidden="true">+</span></summary><div class="skill-body"><span class="experience-role">${escape(e.role)}</span><p>${escape(e.description)}</p></div></details>`).join('')}</div></section>
     <section id="skills" class="panel skills-panel" data-panel="Skills" aria-labelledby="skills-title"><div class="skills-heading"><h2 id="skills-title" class="section-title">MY<br>SKILLS.</h2></div><div class="skill-list">${skillItems}</div></section>${footer('../', true)}` });
-  const workSlides = [];
-  for (let start = 0; start < c.projects.length; start += 3) {
-    const projects = c.projects.slice(start, start + 3);
-    const id = `projects-${workSlides.length + 1}`;
-    const label = `Projects ${start + 1}–${start + projects.length}`;
-    const cards = projects.map(p => `<a class="work-preview-card" href="./${p.slug}/"><img src="../assets/${escape(p.preview)}" alt="${escape(p.title)} preview" width="${p.previewWidth || 1440}" height="${p.previewHeight || 749}"><span class="work-preview-label"><span>${escape(p.title)}</span><span aria-hidden="true">+</span></span></a>`).join('');
-    workSlides.push({ id, label, html: `<section id="${id}" class="panel work-list" data-panel="${label}" aria-label="${label}">${cards}</section>` });
-  }
+  const workSlides = c.projects.map((p, index) => {
+    const id = `projects-${index + 1}`;
+    const label = p.title;
+    const card = `<a class="work-preview-card" href="./${p.slug}/"><img src="../assets/${escape(p.preview)}" alt="${escape(p.title)} preview" width="${p.previewWidth || 1440}" height="${p.previewHeight || 749}"><span class="work-preview-label"><span>${escape(p.title)}</span><span aria-hidden="true">+</span></span></a>`;
+    return { id, label, html: `<section id="${id}" class="panel work-list" data-panel="${escape(label)}" aria-label="${escape(label)}">${card}</section>` };
+  });
   pages.push({ path: 'works', title: 'Works', page: 'works',
     panels: [['intro', 'Works'], ...workSlides.map(({ id, label }) => [id, label]), ['contact', 'Contact']],
     body: `<section id="intro" class="panel page-intro" data-panel="Works" aria-labelledby="work-title">
