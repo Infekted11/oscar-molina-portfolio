@@ -144,19 +144,50 @@ window.addEventListener('resize', positionPixelNavigation, { passive: true });
 document.querySelectorAll('[data-open-preview]').forEach(link => {
   const frame = link.closest('.site-preview-panel').querySelector('.site-preview-frame');
   const container = frame.closest('.reel');
+  const panel = frame.closest('.site-preview-panel');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const animatePreview = async returning => {
+    const { top, left, width, height } = frame.getBoundingClientRect();
+    container.classList.add('opening-preview');
+    const preview = { top: top + 'px', left: left + 'px', width: width + 'px', height: height + 'px', borderRadius: '22px' };
+    const fullscreen = { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '0px' };
+    const transition = frame.animate(returning ? [fullscreen, preview] : [preview, fullscreen], {
+      duration: 500, easing: 'cubic-bezier(.22,1,.36,1)', delay: returning ? 200 : 0, fill: 'forwards'
+    });
+    try {
+      await transition.finished;
+    } finally {
+      if (returning) container.classList.remove('opening-preview');
+      transition.cancel();
+    }
+  };
+
+  if (location.hash === '#return-preview' && link.hasAttribute('data-return-preview')) {
+    history.replaceState(history.state, '', '#preview');
+    panel.scrollIntoView({ behavior: 'instant' });
+    document.querySelector('.load-overlay')?.remove();
+    document.documentElement.classList.remove('js-loading');
+    if (!reducedMotion.matches) {
+      // Keep the live frame fullscreen until its content and the slide layout are ready.
+      container.classList.add('opening-preview');
+      const shrink = async () => {
+        clearTimeout(timeout);
+        frame.removeEventListener('load', shrink);
+        container.classList.remove('opening-preview');
+        panel.scrollIntoView({ behavior: 'instant' });
+        await animatePreview(true);
+      };
+      const timeout = setTimeout(shrink, 5000);
+      frame.addEventListener('load', shrink, { once: true });
+      frame.loading = 'eager';
+    }
+  }
+
   link.addEventListener('click', async event => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (container.classList.contains('opening-preview')) return;
-    const { top, left, width, height } = frame.getBoundingClientRect();
-    container.classList.add('opening-preview');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const transition = frame.animate([
-        { top: top + 'px', left: left + 'px', width: width + 'px', height: height + 'px', borderRadius: '22px' },
-        { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '0px' }
-      ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
-      await transition.finished;
-    }
+    if (!reducedMotion.matches) await animatePreview(false);
     history.replaceState({ ...history.state, returnToPreview: true }, '');
     window.location.assign(link.href);
   });
